@@ -28,6 +28,10 @@ jobs:
         with:
           cache-read-only: false
 
+      - name: Ensure gradlew is executable
+        # zipping/unzipping or some Windows checkouts drop the +x bit; never trust it
+        run: chmod +x gradlew
+
       - name: Build & run all tests
         run: ./gradlew --no-daemon :shared:check :backend:check
 
