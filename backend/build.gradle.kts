@@ -23,3 +23,19 @@ dependencies {
     testImplementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
     testImplementation("org.slf4j:slf4j-nop:2.0.16")
 }
+
+// Self-contained runnable JAR (server + all deps, incl. runtime-only jjwt/slf4j):
+//   ./gradlew :backend:fatJar  ->  backend/build/libs/gym-backend-all.jar
+//   run with:  java -jar gym-backend-all.jar
+val fatJar = tasks.register<Jar>("fatJar") {
+    archiveFileName.set("gym-backend-all.jar")
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest { attributes("Main-Class" to "ir.gymecosystem.backend.ApplicationKt") }
+    from(sourceSets.main.get().output)
+    from({
+        configurations.runtimeClasspath.get().filter { it.name.endsWith(".jar") }.map { zipTree(it) }
+    })
+    exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA", "module-info.class")
+}
+// attach to `assemble` so CI gets it automatically on standard lifecycle
+tasks.named("assemble") { dependsOn(fatJar) }

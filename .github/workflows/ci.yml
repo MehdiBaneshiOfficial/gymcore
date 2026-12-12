@@ -35,6 +35,16 @@ jobs:
       - name: Build & run all tests
         run: ./gradlew --no-daemon :shared:check :backend:check
 
+      - name: Package runnable server JAR
+        run: ./gradlew --no-daemon :backend:fatJar
+
+      - name: Upload server JAR (downloadable artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: gym-backend-server
+          path: backend/build/libs/gym-backend-all.jar
+          if-no-files-found: error
+
       - name: Upload test reports (on failure)
         if: failure()
         uses: actions/upload-artifact@v4
