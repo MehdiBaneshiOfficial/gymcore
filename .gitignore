@@ -1,0 +1,4 @@
+data/
+*.h2.db
+.gradle/
+build/
