@@ -17,10 +17,11 @@ A multi-tenant platform where gyms register, get their own panel, and run their 
 
 | Component | Tech | Audience | Status |
 |---|---|---|---|
-| `backend` | Kotlin + Ktor (JVM), Exposed ORM, H2 (dev) / PostgreSQL (prod), Flyway migrations | all clients | 🟡 in progress (Phase 1) |
-| `shared` | Pure Kotlin (JVM/Android/Desktop common: money, fee calc, Jalali dates, domain rules + tests) | all | 🟡 in progress |
-| `desktop` | Compose Multiplatform (Windows-first) | manager / reception / staff | ⬜ scaffolded later |
-| `android` | Compose (module scaffold; full build requires Android SDK locally) | all roles | ⬜ scaffolded later |
+| `backend` | Kotlin + Ktor (JVM), Exposed ORM, H2 (dev) / PostgreSQL (prod), Flyway migrations | all clients | 🟢 Phase 2 done (11 tests) + fat JAR via CI |
+| `shared` | Pure Kotlin (JVM/Android/Desktop common: money, fee calc, Jalali dates, domain rules + tests) | all | 🟢 done (17 tests) |
+| `client` | Typed API client (ktor-client + kotlinx-serialization DTOs), shared by all UIs | desktop + android | 🟢 done (contract test) |
+| `desktop` | Compose Desktop (login + manager dashboard shell) | manager / reception / staff | 🟢 MVP; CI builds zip distribution |
+| `android` | Compose Material3 (member app: discover gyms, OTP login, memberships) | all roles | 🟢 MVP; CI builds debug APK (needs Android SDK, CI-only) |
 
 ## 3. Roles (RBAC, enforced server-side)
 
@@ -85,13 +86,15 @@ gym-ecosystem/
   - Plans: `POST`/`PATCH /api/gyms/{id}/plans(/{planId})` — manager-only, full validation (title/price/days/sessions/`HH:MM-HH:MM` hours), partial update with `COALESCE`, deactivation hides from public plan list; all mutations audited.
   - Member self-service: `GET /api/me/memberships` (status, daysLeft, sessionsLeft computed server-side), `POST /api/me/qr/rotate` (rotates token so a leaked QR dies immediately; old QR rejected at the gate, new one accepted).
   - Manager dashboard (read-only aggregates, GYM_MANAGER-only + gym scope): `GET /api/gyms/{id}/dashboard` (members, active/expired memberships, today's check-ins, members currently inside, lifetime tuition/fee/total), `GET .../dashboard/revenue?days=N` (daily PAID revenue series, chart-ready, H2-compatible date binding), `GET .../dashboard/top-plans` (best-selling plans).
+- [x] **client module (1 contract test green)**: `GymApiClient` — typed API over ktor-client (engine injectable; Apache default for restricted networks), kotlinx-serialization DTOs, token injection via `setToken`; contract test drives the real routing stack via Ktor test-host (login -> dashboard -> plans -> catalog round-trip with real serialization).
+- [x] **desktop app (compiles; CI builds zip)**: Compose Desktop — phone OTP login screen + manager shell with gym selector and live stat cards (members / active memberships / today check-ins / inside now / lifetime revenue) consuming `GymApiClient` at `http://127.0.0.1:8080`.
+- [x] **android app (CI builds debug APK)**: Compose Material3 member app — OTP login, gym discovery list, my-memberships view (days/sessions left). Uses `10.0.2.2` host loopback for the emulator. Android SDK is required (not available in the dev sandbox); the CI `android` job builds the APK and uploads it as artifact.
 
 ### Verified test invariants (never regress)
 - 2,000,000 T tuition → 100,000 T fee (5% on top) → 2,100,000 T payable; ledger DEBITS == CREDITS per payment; idempotent purchase returns same paymentId; member of gym A is 403 on gym B purchase; session-limited plan refuses the N+1th check-in.
 
 ### Remaining (roadmap)
-- Phase 2 (next): manager dashboard aggregates, staff/shifts, coaches, classes, bookings, finance reports; refresh-token sessions.
-- Phase 3: member app experience, trainer environment, workout/nutrition plans, messaging.
+- Phase 3: trainer environment, workout/nutrition plans, classes/bookings, messaging; refresh-token sessions; desktop receptionist check-in console (scan member QR).
 - Phase 4: store/buffet/inventory/orders, advanced finance, gamification.
 - Phase 5: AI/analytics modules behind feature flags.
 - Phase 6–7: pilot with a real gym, hardening.
