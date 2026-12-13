@@ -13,6 +13,7 @@ dependencies {
     implementation("io.ktor:ktor-client-core:2.3.12")
     implementation("io.ktor:ktor-client-apache:2.3.12")
     implementation(compose.desktop.currentOs)
+    implementation(compose.material)
 }
 
 compose.desktop {
@@ -20,8 +21,9 @@ compose.desktop {
         mainClass = "ir.gymecosystem.desktop.MainKt"
         nativeDistributions {
             targetFormats(TargetFormat.Deb, TargetFormat.Msi, TargetFormat.Dmg)
+            modules("java.naming", "java.sql", "jdk.unsupported") // needed by Apache HttpClient at runtime
             packageName = "GymEcosystem"
-            packageVersion = "0.1.0"
+            packageVersion = "1.0.0" // Dmg requires MAJOR >= 1
             vendor = "GYM ECOSYSTEM"
         }
     }

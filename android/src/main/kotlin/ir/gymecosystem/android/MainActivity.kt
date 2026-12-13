@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.ktor.client.engine.okhttp.OkHttp
 import ir.gymecosystem.client.GymApiClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -32,7 +33,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun App() {
     var token by remember { mutableStateOf<String?>(null) }
-    val api = remember { GymApiClient("http://10.0.2.2:8080") } // Android emulator -> host loopback
+    val api = remember { GymApiClient("http://10.0.2.2:8080", engine = OkHttp.create()) } // Android emulator -> host loopback
     if (token == null) LoginScreen(api) { token = it }
     else HomeScreen(api, token!!)
 }

@@ -27,11 +27,24 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
+    packaging {
+        resources {
+            excludes += setOf(
+                "/META-INF/{AL2.0,LGPL2.1}",
+                "META-INF/INDEX.LIST",
+                "META-INF/DEPENDENCIES",
+                "META-INF/io.netty.versions.properties",
+            )
+        }
+    }
 }
 
 dependencies {
     implementation(project(":shared"))
-    implementation(project(":client"))
+    implementation(project(":client")) {
+        // Apache engine is desktop-only; Android uses OkHttp (passed in MainActivity)
+        exclude(group = "io.ktor", module = "ktor-client-apache")
+    }
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.activity:activity-compose:1.9.2")
     implementation(platform("androidx.compose:compose-bom:2024.09.02"))

@@ -28,6 +28,9 @@ jobs:
         with:
           cache-read-only: false
 
+      - name: Install packaging tools (.deb)
+        run: sudo apt-get update && sudo apt-get install -y fakeroot dpkg-dev
+
       - name: Ensure gradlew is executable
         # zipping/unzipping or some Windows checkouts drop the +x bit; never trust it
         run: chmod +x gradlew
@@ -82,6 +85,10 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          # ubuntu-latest already ships the SDK; the default package list
+          # ("tools") no longer exists and makes sdkmanager fail. Only accept licenses.
+          packages: ""
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4

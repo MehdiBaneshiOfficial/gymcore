@@ -1,5 +1,5 @@
 plugins { kotlin("jvm"); kotlin("plugin.serialization") }
-kotlin { jvmToolchain(21) }
+kotlin { jvmToolchain(17) }
 dependencies {
     implementation(project(":shared"))
     implementation("io.ktor:ktor-client-core:2.3.12")
