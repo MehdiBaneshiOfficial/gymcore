@@ -88,6 +88,7 @@ fun LoginScreen(api: GymApiClient, onLoggedIn: (String) -> Unit) {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(api: GymApiClient, token: String) {
     api.setToken(token)

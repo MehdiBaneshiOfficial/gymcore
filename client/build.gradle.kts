@@ -1,5 +1,14 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins { kotlin("jvm"); kotlin("plugin.serialization") }
-kotlin { jvmToolchain(17) }
+kotlin {
+    jvmToolchain(21)                       // compile with the JDK 21 that CI provides...
+    compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }  // ...but emit Java 17 bytecode so Android can consume it
+}
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
 dependencies {
     implementation(project(":shared"))
     implementation("io.ktor:ktor-client-core:2.3.12")
