@@ -38,8 +38,8 @@ jobs:
       - name: Package runnable server JAR
         run: ./gradlew --no-daemon :backend:fatJar
 
-      - name: Build desktop app distribution (zip)
-        run: ./gradlew --no-daemon :desktop:packageDistributionForCurrentOS
+      - name: Build desktop app distribution (.deb) + portable uber JAR
+        run: ./gradlew --no-daemon :desktop:packageDeb :desktop:packageUberJarForCurrentOS
 
       - name: Upload server JAR (downloadable artifact)
         uses: actions/upload-artifact@v4
@@ -52,7 +52,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: gym-desktop-app
-          path: desktop/build/compose/binaries/main/
+          path: |
+            desktop/build/compose/binaries/main/deb/*.deb
+            desktop/build/compose/jars/*.jar
           if-no-files-found: error
 
       - name: Upload test reports (on failure)

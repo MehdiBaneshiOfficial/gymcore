@@ -1,3 +1,5 @@
+import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+
 plugins {
     kotlin("jvm")
     id("org.jetbrains.compose") version "1.6.11"
@@ -17,6 +19,7 @@ compose.desktop {
     application {
         mainClass = "ir.gymecosystem.desktop.MainKt"
         nativeDistributions {
+            targetFormats(TargetFormat.Deb, TargetFormat.Msi, TargetFormat.Dmg)
             packageName = "GymEcosystem"
             packageVersion = "0.1.0"
             vendor = "GYM ECOSYSTEM"
